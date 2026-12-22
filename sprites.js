@@ -14,15 +14,20 @@ SIDE_H=["................",".....oooooo.....","...oohhhhhhoo...","..ohhhHHHhhhho
 SIDE_B=["....occcclo.....","....occcccco....","....occCccco....","....occCccco....","....ocCCccco....","....oosscCCo....","....oppppppo...."],
 SIDE_UP=["....occcclo.....","....occcccco....","....occcccco....","....occcccco....","....oCcccCco....","....oCCCCCCo....","....oppppppo...."];
 const LEG={f:[["...opppP","...obbo.","...oooo."],["...oppPo","...oppo.","...obbo.","...oooo."]],s:[["....oppPppo.....","....obbobbbo....","....oooooooo...."],["...oppooPppo....","..obbo..obbbo...","..ooo....oooo..."],["....oppPpo......",".....obbbo......",".....ooooo......"]]};
-function person(o,dir,fr,carry){/* dir f b s; fr 0..3 walk, 4 idle */
+function person(o,dir,fr,carry){/* dir f b s; fr 0..7 walk, 8 idle; carry 1 overhead, 2 hands at work */
  const key=dir+fr+carry;o.k=o.k||{};if(o.k[key])return o.k[key];const c=C2(20,32),x=c.getContext('2d'),P={o:INK,h:o.hair,H:lite(o.hair,.28),d:dark(o.hair,.3),s:o.skin,S:dark(o.skin,.22),c:o.top,C:dark(o.top,.28),l:lite(o.top,.35),p:o.pants,P:dark(o.pants,.3),b:'#3a2c40'};
  const Y0=4,row=(r,y,m)=>{for(let i=0;i<r.length;i++){const q=P[r[i]];if(!q)continue;x.fillStyle=q;x.fillRect(2+i,y,1,1);if(m)x.fillRect(17-i,y,1,1)}},R=(a,b,w,h,q)=>{x.fillStyle=q;x.fillRect(2+a,Y0+b,w,h)};
- const step=fr<4&&fr%2===1,bob=step?-1:0;x.translate(0,bob);
- if(dir==='s'){SIDE_H.forEach((r,i)=>row(r,Y0+i));(carry?SIDE_UP:SIDE_B).forEach((r,i)=>row(r,Y0+13+i));x.translate(0,-bob);LEG.s[fr===4?0:fr===0?1:fr===2?1:2].forEach((r,i)=>row(r,Y0+20+i));x.translate(0,bob);R(11,8,1,2,INK);if(carry){R(6,4,2,9,INK);R(7,3,2,9,P.c);R(7,2,2,2,P.s)}}
- else{const H=dir==='b'?HEAD_B:HEAD_F;H.forEach((r,i)=>row(r,Y0+i,1));(carry?UP:BODY).forEach((r,i)=>row(r,Y0+13+i,1));x.translate(0,-bob);
-  if(fr===4||step)LEG.f[0].forEach((r,i)=>row(r,Y0+20+i,1));else{const l=fr===0;for(const[a,b]of[[0,l?1:0],[8,l?0:1]])for(let i=0;i<3;i++){const r=LEG.f[0][i];for(let j=0;j<8;j++){const q=P[r[j]];if(q){x.fillStyle=q;x.fillRect(a?17-j:2+j,Y0+20+i-(b?1:0),1,1)}}}}
+ const walk=fr<8,ph=fr*Math.PI/4,bob=walk&&fr%4>1?-1:0,up=[0,Math.PI].map(a=>walk?Math.round(Math.max(0,Math.sin(ph+a))*2):0);x.translate(0,bob);
+ if(dir==='s'){SIDE_H.forEach((r,i)=>row(r,Y0+i));(carry===1?SIDE_UP:SIDE_B).forEach((r,i)=>row(r,Y0+13+i));x.translate(0,-bob);if(bob)R(4,19,6,1,INK),R(5,19,4,1,P.p);
+  if(!walk)LEG.s[0].forEach((r,i)=>row(r,Y0+20+i));else for(const n of[1,0]){const f=Math.round(-Math.cos(ph+n*Math.PI)*3),u=Math.min(1,up[n]);R(4+f,20-u,6,3,INK);R(5+f,20-u,4,1,n?P.P:P.p);R(5+f,21-u,4,1,P.b)}
+  x.translate(0,bob);R(11,8,1,2,INK);
+  if(carry===1){R(6,4,2,9,INK);R(7,3,2,9,P.c);R(7,2,2,2,P.s)}else{R(7,18,2,1,P.c);if(carry===2){const d=fr%2;R(7,14+d,7,4,INK);R(7,15+d,6,2,P.c);R(13,15+d,2,2,P.s)}else{const w=walk?Math.round(Math.cos(ph)*3):0,h=Math.round(w/2);R(6+h,15,4,3,INK);R(7,14,2,2,P.C);R(7+h,16,2,2,P.C);R(6+w,18,4,2,INK);R(7+w,18,2,1,P.s)}}}
+ else{const H=dir==='b'?HEAD_B:HEAD_F;H.forEach((r,i)=>row(r,Y0+i,1));(carry===1?UP:BODY).forEach((r,i)=>row(r,Y0+13+i,1));x.translate(0,-bob);if(bob)R(4,19,8,1,INK),R(5,19,6,1,P.p);
+  for(const n of[0,1])for(let i=0;i<3;i++){const r=LEG.f[0][i];for(let j=0;j<8;j++){const q=P[r[j]];if(q){x.fillStyle=q;x.fillRect(n?17-j:2+j,Y0+20+i-up[n],1,1)}}}
   x.translate(0,bob);if(dir==='f'){R(5,8,1,2,INK);R(10,8,1,2,INK);R(4,10,1,1,mix(o.skin,'#ff6b6b',.35));R(11,10,1,1,mix(o.skin,'#ff6b6b',.35));R(7,11,2,1,dark(o.skin,.4))}
-  if(carry)for(const a of[-1,15]){R(a,3,2,11,INK);R(a<0?0:14,4,2,10,P.c);R(a<0?0:14,3,2,2,P.s)}}
+  if(carry===1)for(const a of[-1,15]){R(a,3,2,11,INK);R(a<0?0:14,4,2,10,P.c);R(a<0?0:14,3,2,2,P.s)}
+  else if(carry===2){const d=fr%2;if(dir==='f'){R(3,15,3,3,P.C);R(10,15,3,3,P.C);R(4,17+d,3,2,P.s);R(9,18-d,3,2,P.s)}else for(const[a,e]of[[0,d],[13,1-d]]){R(a,10+e,3,7,INK);R(a+(a?0:1),11+e,2,5,P.c);R(a+(a?0:1),10+e,2,2,P.s)}}
+  else if(walk){const d=fr<4?1:-1;for(const[a,e]of[[2,d],[13,-d]]){R(a,18,1,1,P.c);R(a-1,18+(e>0?1:-1),3,1,INK);R(a,18+(e>0?1:-1),1,1,P.s)}}}
  /* what makes each one different */
  const a=o.acc||'',A=o.ac||'#fff',sd=dir==='s',fw=dir==='f';
  if(a.includes('hat')){R(3,0,10,1,INK);R(2,1,12,4,A);R(3,1,6,1,lite(A,.6));R(2,4,12,1,dark(A));R(7,0,2,5,lite(A,.4));R(sd?1:0,5,sd?15:16,1,INK);R(sd?2:1,5,sd?13:14,1,dark(A,.15))}
