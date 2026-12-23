@@ -48,7 +48,7 @@ function person(o,dir,fr,carry){/* dir f b s; fr 0..7 walk, 8 idle; carry 1 over
 function kit(x){const r=(a,b,w,h,c)=>{x.fillStyle=tone(c);x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
  const box=(a,b,w,h,c,o={})=>{r(a,b,w,h,INK);r(a+1,b+1,w-2,h-2,c);const t=o.top??2;if(t)r(a+1,b+1,w-2,t,lite(c,o.l??.4));r(a+1,b+h-1-(o.foot??2),w-2,o.foot??2,dark(c,.3));r(a+w-2,b+1+t,1,h-2-t,dark(c,.18))};
  return{r,box,sh:(a,b,w,h=3)=>{x.fillStyle='rgba(27,18,48,.32)';x.fillRect(a+1,b,w-2,h);x.fillRect(a,b+1,w,Math.max(1,h-2))}}}
-function crate(kind){/* -1 raw, -2 matched, 0..9 sector */crate.k=crate.k||{};if(crate.k[kind])return crate.k[kind];const c=C2(12,13),{r}=kit(c.getContext('2d')),b=kind===-1?'#a9826a':'#c98f58';
+function crate(kind){/* -1 raw, -2 matched, 0..9 sector */crate.k=crate.k||{};if(crate.k[kind])return crate.k[kind];if(kind===-3){const c=C2(12,13),x=c.getContext('2d'),q=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h)};q(0,1,12,11,INK);q(1,0,10,13,INK);q(1,1,10,11,'#eceae9');q(1,1,10,3,'#ffffff');q(1,11,10,1,'#a8a6a2');for(const[a,b,w,h]of[[4,4,4,1],[7,5,1,2],[5,6,2,2],[5,9,2,1]])q(a,b,w,h,'#0C3C7C');return crate.k[kind]=c}const c=C2(12,13),{r}=kit(c.getContext('2d')),b=kind===-1?'#a9826a':'#c98f58';
  r(0,1,12,11,INK);r(1,0,10,13,INK);r(1,1,10,4,lite(b,.4));r(1,5,10,7,b);r(1,11,10,1,dark(b,.35));r(10,5,1,7,dark(b,.22));r(1,4,10,1,dark(b,.12));
  if(kind===-1){r(5,1,2,4,lite(b,.15))}else if(kind===-2){r(3,6,6,4,'#f7f0dc');r(4,7,4,1,'#6b5a6e');r(4,9,3,1,'#6b5a6e')}else{const s=SECT[kind];r(4,1,4,4,lite(s,.35));r(4,5,4,7,s);r(4,11,4,1,dark(s,.35));r(7,5,1,6,dark(s,.2))}return crate.k[kind]=c}
 /* one prop per sector, drawn with its feet at (x,y) */
