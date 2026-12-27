@@ -3,7 +3,7 @@
 /* Scout HQ: a small pixel world. Crates are real shortlisted startups, mixed so that neighbours come from different sectors. */
 {
 const $=s=>document.querySelector(s),cv=$('#world'),g=cv.getContext('2d'),fmt=n=>n.toLocaleString('en-IN'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const SN=DATA.bySector.map(s=>s[0]),SI=SN.map(n=>DATA.sec.indexOf(n)),short=n=>n.replace('Materials & manufacturing','Materials'),ST=DATA.bySector.map(s=>[s[1]]),D={top:L.filter(d=>d.name).sort((a,b)=>a.rec-b.rec).map(d=>({d,3:DATA.sec[d.s],6:Math.round(d.v),7:d.t}))};
+const SN=DATA.bySector.map(s=>s[0]),SI=SN.map(n=>DATA.sec.indexOf(n)),short=n=>n.replace('Materials & manufacturing','Materials'),ST=DATA.bySector.map(s=>[s[1]]),D={top:L.filter(d=>d.name&&!d.off).sort((a,b)=>a.rec-b.rec).map(d=>({d,3:DATA.sec[d.s],6:Math.round(d.v),7:d.t}))};
 {const n={},c={},f={};D.top=D.top.filter(t=>(f[t[3]]=(f[t[3]]||0)+1)<=4);D.top.forEach(t=>n[t[3]]=(n[t[3]]||0)+1);D.top.forEach(t=>{c[t[3]]=(c[t[3]]||0)+1;t.o=(c[t[3]]-.5)/n[t[3]]});D.top.sort((a,b)=>a.o-b.o);const u=()=>({d:null,3:null,6:'?',7:[0,0,0,0,0]});for(let i=3;i<D.top.length;i+=6)D.top.splice(i,0,u())}
 const col=n=>n===10?'#eceae9':SECT[n];
 const cast=(skin,hair,top,pants,acc,ac)=>({skin,hair,top,pants,acc,ac});

@@ -43,16 +43,26 @@ dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
 const head=(t,m)=>`<div class="bar"><div><h2>${t}</h2><p class="m">${m}</p></div><button class="x" aria-label="Close">×</button></div>`,row=(a,b,c)=>b?`<div${c?' class="c"':''}><dt>${a}</dt><dd>${b}</dd></div>`:'';
 const cond=t=>t&&'If '+(/^(DRDO|IIT|[A-Z]{2})/.test(t)?t:t[0].toLowerCase()+t.slice(1));
 function brief(d){const x=d.off;open(head(title(d),[d.name&&DATA.sec[d.s],d.place,d.year&&'founded '+d.year].filter(Boolean).join(', ')||'Shortlisted')+(d.st==='p'?`<span class="tag">Agent pick. Confidence: ${d.sure.toLowerCase()}</span>`:'')+(x?'<p style="margin-top:10px">'+(d.st==='m'?'Sent to manual review after a deeper read.':'Set aside after a deeper read.')+'</p>':'')+`<div class="rk"><div><b>${x?'None':d.now}</b>rank with your weights</div><div><b>${Math.round(d.v)}</b>score of 100</div></div>`+T.map((t,k)=>`<div class="br"><span>${t}</span><i>${[1,2,3,4,5].map(n=>`<u class="${n<=d.t[k]?'y':''}"></u>`).join('')}</i><b>${d.t[k]}/5</b></div>`).join('')+`<dl class="fx">${row('Product',d.what)}${row(d.st==='p'?'Why it stands out':'Why it is shortlisted',d.why)}${row('Technology',d.science)}${row('Buyers',d.buyer)}${row('Funding found',d.money)}${row('What would make it a stronger yes',d.up)}${row('What would change this call',cond(d.change),1)}</dl>`)}
-function gone(o){const r=DATA.reasons[o[0]];open(head(o[1]<0?'Startup':DATA.sec[o[1]]+' startup','Not taken forward')+`<dl class="fx">${row('Reason',r[0])}${row('What would change this call',r[1],1)}</dl>`)}
-$('why').innerHTML=DATA.reasons.map((r,i)=>[r,i,DATA.out.filter(o=>o[0]===i)]).sort((a,b)=>b[2].length-a[2].length).map(([r,i,o])=>`<li><p><b>${o.length}</b>${r[0]}</p><div class="dots">${o.map(x=>`<button data-o="${DATA.out.indexOf(x)}" aria-label="${x[1]<0?'Startup':DATA.sec[x[1]]}, not taken forward"></button>`).join('')}</div></li>`).join('');
-$('man').innerHTML=DATA.man.map((s,i)=>`<button data-m="${i}" aria-label="${s<0?'Startup':DATA.sec[s]}, in manual review"></button>`).join('');
-$('man').onclick=e=>{const m=e.target.dataset.m;if(m!=null){const s=DATA.man[m];open(head(s<0?'Startup':DATA.sec[s]+' startup','Manual review')+`<dl class="fx">${row('Found by',+m<DATA.man1?'First review':'Deeper read')}${row('Why it is here','The agents could not find enough information')}${row('Next step','A person checks it and makes the final call',1)}</dl>`)}};
-$('why').onclick=e=>{const o=e.target.dataset.o;if(o)gone(DATA.out[o])};
+const esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+function gone(n){open(head(esc(n),'Not taken forward'))}
+$('why').innerHTML=[...DATA.reasons].sort((a,b)=>b[1]-a[1]).map(r=>`<li><p><b>${r[1]}</b>${r[0]}</p></li>`).join('');
+$('out').innerHTML=DATA.out.map((n,i)=>`<button data-o="${i}" title="${esc(n)}" aria-label="${esc(n)}, not taken forward"></button>`).join('');
+$('man').innerHTML=DATA.man.map(([s,n],i)=>`<button data-m="${i}" title="${esc(n)}" aria-label="${esc(n)}, in manual review"></button>`).join('');
+$('man').onclick=e=>{const m=e.target.dataset.m;if(m!=null){const[s,n]=DATA.man[m];open(head(esc(n),[DATA.sec[s],'Manual review'].filter(Boolean).join(', '))+`<dl class="fx">${row('Found by',+m<DATA.man1?'First review':'Deeper read')}${row('Why it is here','The agents could not find enough information')}${row('Next step','A person checks it and makes the final call',1)}</dl>`)}};
+$('out').onclick=e=>{const o=e.target.dataset.o;if(o)gone(DATA.out[o])};
 $('picks').innerHTML=L.filter(d=>d.st==='p').map(d=>`<button data-i="${d.i}"><h3>${d.name}</h3><span>${[DATA.sec[d.s],d.place].filter(Boolean).join(', ')}</span><p>${d.what}</p><span>Confidence: ${d.sure.toLowerCase()}</span></button>`).join('');$('picks').onclick=e=>{const b=e.target.closest('button');if(b)brief(L[b.dataset.i])};
 /* ---------- fields of dots ---------- */
-function field(c,n,dark,col,col2,p){const w=c.clientWidth;if(!w)return;const q=Math.min(devicePixelRatio||1,2.5),per=Math.floor(w/p),h=Math.ceil(n/per)*p;c.width=w*q;c.height=h*q;c.style.height=h+'px';const g=c.getContext('2d');g.scale(q,q);for(const[a,b,f]of[[0,dark,col],[dark,n,col2]]){g.fillStyle=f;g.beginPath();for(let i=a;i<b;i++){const x=(i%per)*p+p/2,y=(i/per|0)*p+p/2;g.moveTo(x+p*.37,y);g.arc(x,y,p*.37,0,7)}g.fill()}}
+function field(c,n,dark,col,col2,p){const w=c.clientWidth;if(!w)return;const q=Math.min(devicePixelRatio||1,2.5),per=Math.floor(w/p),h=Math.ceil(n/per)*p;c.width=w*q;c.height=h*q;c.style.height=h+'px';c.dot={per,p,n};const g=c.getContext('2d');g.scale(q,q);for(const[a,b,f]of[[0,dark,col],[dark,n,col2]]){g.fillStyle=f;g.beginPath();for(let i=a;i<b;i++){const x=(i%per)*p+p/2,y=(i/per|0)*p+p/2;g.moveTo(x+p*.37,y);g.arc(x,y,p*.37,0,7)}g.fill()}}
 document.querySelector('.co ul').innerHTML=DATA.coSector.map(s=>`<li><div class="h"><span>${s[0]}</span><b>${fmt(s[1])}</b></div><canvas aria-hidden="true"></canvas></li>`).join('');
 function fields(){const p=innerWidth<700?3.2:6;field($('queue'),DATA.queue,DATA.queue,css('--acc2'),'',p);document.querySelectorAll('.co canvas').forEach((c,i)=>field(c,DATA.coSector[i][1],DATA.coSector[i][2],css('--acc'),'#B9C6D8',p))}
+/* tap or hover a dot in a field for its name */
+const label=n=>n===''?'An individual, not a company':n==='?'?'Name not readable':n;
+function named(c,names,info){const at=e=>{const r=c.getBoundingClientRect(),{per,p,n}=c.dot,x=Math.floor((e.clientX-r.left)/p),y=Math.floor((e.clientY-r.top)/p),i=y*per+Math.min(Math.max(x,0),per-1);return Math.min(Math.max(i,0),n-1)};
+ const show=i=>{const l=names();if(!l)return;open(head(esc(label(l[i])),info(i))+'<div class="bar" style="margin-top:18px"><button class="lk">Previous</button><button class="lk">Next</button></div>');const[a,b]=dlg.querySelectorAll('.lk');a.onclick=()=>show((i||l.length)-1);b.onclick=()=>show((i+1)%l.length)};
+ c.style.cursor='pointer';c.onclick=e=>show(at(e));c.onmousemove=e=>{const l=names();if(l)c.title=label(l[at(e)])}}
+const NM=()=>typeof NAMES==='undefined'?null:NAMES;
+named($('queue'),()=>NM()?.q,i=>[DATA.sec[NAMES.s[i]],'In the queue, not reviewed yet'].filter(Boolean).join(', '));
+document.querySelectorAll('.co canvas').forEach((c,k)=>named(c,()=>NM()?.c[k],i=>DATA.coSector[k][0]+'. '+(i<DATA.coSector[k][2]?'Certification found':'Research pending')));
 /* ---------- drawings ---------- */
 const pg=a=>a.map(p=>p.map(n=>+n.toFixed(1)).join(',')).join(' ');
 function india(){const v=$('india'),P=(x,y,z=0)=>[(x-68)*9.9+(y-8)*1.1,330-(y-8)*7.4-z];v.setAttribute('viewBox','-50 0 385 372');
