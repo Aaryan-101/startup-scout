@@ -24,6 +24,7 @@ function draw(){cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,cw,ch);const y
  const n=cw<560?2:3,top=o.filter(d=>!d.off&&(pick<0||d.s===pick)).sort((a,b)=>a.now-b.now).slice(0,n);cx.textAlign='right';top.forEach((d,i)=>{const ly=14+i*19,x=Math.min(cw-4,d.x+R);cx.strokeStyle=css('--acc');cx.beginPath();const lx=Math.round(d.x)+.5;cx.moveTo(lx,d.y-R);cx.lineTo(lx,ly+5);cx.stroke();cx.font='620 15px Archivo,sans-serif';const t=d.now+'  '+title(d),w=cx.measureText(t).width;cx.fillStyle='#FFFFFF';cx.fillRect(lx-w-9,ly-12,w+7,17);cx.fillStyle='#1F201D';cx.fillText(t,lx-5,ly+2)})}
 function hit(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b,m=22;L.forEach(d=>{const k=Math.hypot(d.x-x,d.y-y);if(k<m&&(pick<0||d.s===pick)){m=k;b=d}});return b}
 cv.onclick=e=>{const d=hit(e);if(d)brief(d)};
+cv.onmousemove=e=>{const d=hit(e);cv.title=d?title(d):''};
 /* ---------- top 10 ---------- */
 const rows=new Map();$('list').style.height='520px';
 function list(){const o=L.filter(d=>!d.off&&(pick<0||d.s===pick)).sort((a,b)=>a.now-b.now).slice(0,10);$('list').style.height=o.length*52+'px';
