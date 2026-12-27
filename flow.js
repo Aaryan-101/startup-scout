@@ -57,12 +57,14 @@ document.querySelector('.co ul').innerHTML=DATA.coSector.map(s=>`<li><div class=
 function fields(){const p=innerWidth<700?3.2:6;field($('queue'),DATA.queue,DATA.queue,css('--acc2'),'',p);document.querySelectorAll('.co canvas').forEach((c,i)=>field(c,DATA.coSector[i][1],DATA.coSector[i][2],css('--acc'),'#B9C6D8',p))}
 /* tap or hover a dot in a field for its name */
 const label=n=>n===''?'An individual, not a company':n==='?'?'Name not readable':n;
-function named(c,names,info){const at=e=>{const r=c.getBoundingClientRect(),{per,p,n}=c.dot,x=Math.floor((e.clientX-r.left)/p),y=Math.floor((e.clientY-r.top)/p),i=y*per+Math.min(Math.max(x,0),per-1);return Math.min(Math.max(i,0),n-1)};
- const show=i=>{const l=names();if(!l)return;open(head(esc(label(l[i])),info(i))+'<div class="bar" style="margin-top:18px"><button class="lk">Previous</button><button class="lk">Next</button></div>');const[a,b]=dlg.querySelectorAll('.lk');a.onclick=()=>show((i||l.length)-1);b.onclick=()=>show((i+1)%l.length)};
- c.style.cursor='pointer';c.onclick=e=>show(at(e));c.onmousemove=e=>{const l=names();if(l)c.title=label(l[at(e)])}}
-const NM=()=>typeof NAMES==='undefined'?null:NAMES;
-named($('queue'),()=>NM()?.q,i=>[DATA.sec[NAMES.s[i]],'In the queue, not reviewed yet'].filter(Boolean).join(', '));
-document.querySelectorAll('.co canvas').forEach((c,k)=>named(c,()=>NM()?.c[k],i=>DATA.coSector[k][0]+'. '+(i<DATA.coSector[k][2]?'Certification found':'Research pending')));
+const got={},ask={};
+function piece(k){return ask[k]||(ask[k]=fetch('n/'+((k*40503+7919)%65536).toString(16).padStart(4,'0')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{let x=(Math.imul(k+1,2654435761)+97531)>>>0;return got[k]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t),c=>{x^=x<<13;x^=x>>>17;x^=x<<5;return c.charCodeAt(0)^(x&255)})))}).catch(e=>{delete ask[k];throw e}))}
+let turn=0;
+function named(c,from,info){const at=e=>{const r=c.getBoundingClientRect(),{per,p,n}=c.dot,x=Math.floor((e.clientX-r.left)/p),y=Math.floor((e.clientY-r.top)/p),i=y*per+Math.min(Math.max(x,0),per-1);return Math.min(Math.max(i,0),n-1)};
+ const show=async i=>{const n=c.dot.n,g=from+i,me=++turn;let d;try{d=(await piece(g/50|0))[g%50]}catch(e){d=['The name did not load. Try again.',-1]}if(me!==turn)return;open(head(esc(label(d[0])),info(i,d[1]))+'<div class="bar" style="margin-top:18px"><button class="lk">Previous</button><button class="lk">Next</button></div>');const[a,b]=dlg.querySelectorAll('.lk');a.onclick=()=>show((i||n)-1);b.onclick=()=>show((i+1)%n)};
+ c.style.cursor='pointer';c.onclick=e=>show(at(e));c.onmousemove=e=>{const g=from+at(e),d=got[g/50|0];c.title=d?label(d[g%50][0]):''}}
+named($('queue'),0,(i,s)=>[DATA.sec[s],'In the queue, not reviewed yet'].filter(Boolean).join(', '));
+let from=DATA.queue;document.querySelectorAll('.co canvas').forEach((c,k)=>{named(c,from,i=>DATA.coSector[k][0]+'. '+(i<DATA.coSector[k][2]?'Certification found':'Research pending'));from+=DATA.coSector[k][1]});
 /* ---------- drawings ---------- */
 const pg=a=>a.map(p=>p.map(n=>+n.toFixed(1)).join(',')).join(' ');
 function india(){const v=$('india'),P=(x,y,z=0)=>[(x-68)*9.9+(y-8)*1.1,330-(y-8)*7.4-z];v.setAttribute('viewBox','-50 0 385 372');
